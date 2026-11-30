@@ -157,8 +157,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="intro" class="level2">
 <h2 class="anchored" data-anchor-id="intro">Intro:</h2>
-<p>Our results are based on analyzing different agency’s emission rates across fuel types, modes of transportation while accounting for their respective sizes across all the States in the US. MP02: Intro: In this project, we take the role of an ExecExecutive Director of the Green Transit Alliance (GTA) and publish annual awards in relation to the “greenest” public transit agencies. Our main criteria of estimating effective emissions reductions by agency is based on a combination of: - Local ridership data - Emissions estimates of public transit vehicles We compare emission records to those that which would have happened if all riders would have driven to their destination. We will be utilizing the following datasets for this project: - State Electricity Profiles - Energy Consumption - Transit Service Provided</p>
-<p>The private-car comparison figures used at the end of this report come from the EPA’s <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle">Greenhouse Gas Emissions from a Typical Passenger Vehicle</a> (which indciates that ~400 g/0.882 lb CO2 per vehicle-mile) and the FHWA’s <a href="https://www.fhwa.dot.gov/tpm/guidance/avo_factors.pdf">Average Vehicle Occupancy Factors</a>(which indicates that ~1.7 people per car, derived from the 2017 National Household Travel Survey). If we divide the two figures we get an emissions-per-passenger-mile baseline that can be used to compare to the transit figures for the winner of each category.</p>
+<p>Our results are based on analyzing different agency’s emission rates across fuel types, modes of transportation while accounting for their respective sizes across all the States in the US. MP02: Intro: In this project, we take the role of an Executive Director of the Green Transit Alliance (GTA) and publish annual awards in relation to the “greenest” public transit agencies. Our main criteria of estimating effective emissions reductions by agency is based on a combination of: - Local ridership data - Emissions estimates of public transit vehicles We compare emission records to those that which would have happened if all riders would have driven to their destination. We will be utilizing the following datasets for this project: - State Electricity Profiles - Energy Consumption - Transit Service Provided</p>
+<p>The private-car comparison figures used at the end of this report come from the EPA’s <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle">Greenhouse Gas Emissions from a Typical Passenger Vehicle</a> (which indicates that ~400 g/0.882 lb CO2 per vehicle-mile) and the FHWA’s <a href="https://www.fhwa.dot.gov/tpm/guidance/avo_factors.pdf">Average Vehicle Occupancy Factors</a>(which indicates that ~1.7 people per car, derived from the 2017 National Household Travel Survey). If we divide the two figures we get an emissions-per-passenger-mile baseline that can be used to compare to the transit figures for the winner of each category.</p>
 </section>
 <section id="data-acquisition" class="level2">
 <h2 class="anchored" data-anchor-id="data-acquisition">Data Acquisition:</h2>
@@ -601,7 +601,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
 </section>
 <section id="checking-data-distributions" class="level3">
 <h3 class="anchored" data-anchor-id="checking-data-distributions">Checking Data Distributions</h3>
-<p>We then use the skim() function to get an overall idea of the different types of data that are availble across the data tables:</p>
+<p>We then use the skim() function to get an overall idea of the different types of data that are available across the data tables:</p>
 <div class="cell">
 <details class="code-fold">
 <summary>R-code</summary>
@@ -1581,23 +1581,23 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
 <span id="cb48-20"><a href="#cb48-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">fmt_currency</span>(electricity_price_mwh, <span class="at">decimals =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="tjgljgezol" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#tjgljgezol table {
+<div id="oguqbupyem" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#oguqbupyem table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#tjgljgezol thead, #tjgljgezol tbody, #tjgljgezol tfoot, #tjgljgezol tr, #tjgljgezol td, #tjgljgezol th {
+#oguqbupyem thead, #oguqbupyem tbody, #oguqbupyem tfoot, #oguqbupyem tr, #oguqbupyem td, #oguqbupyem th {
   border-style: none;
 }
 
-#tjgljgezol p {
+#oguqbupyem p {
   margin: 0;
   padding: 0;
 }
 
-#tjgljgezol .gt_table {
+#oguqbupyem .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1623,12 +1623,12 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-left-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_caption {
+#oguqbupyem .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#tjgljgezol .gt_title {
+#oguqbupyem .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1640,7 +1640,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-bottom-width: 0;
 }
 
-#tjgljgezol .gt_subtitle {
+#oguqbupyem .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1652,7 +1652,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-top-width: 0;
 }
 
-#tjgljgezol .gt_heading {
+#oguqbupyem .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1664,13 +1664,13 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-right-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_bottom_border {
+#oguqbupyem .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_col_headings {
+#oguqbupyem .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1685,7 +1685,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-right-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_col_heading {
+#oguqbupyem .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1705,7 +1705,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   overflow-x: hidden;
 }
 
-#tjgljgezol .gt_column_spanner_outer {
+#oguqbupyem .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1717,15 +1717,15 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 4px;
 }
 
-#tjgljgezol .gt_column_spanner_outer:first-child {
+#oguqbupyem .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#tjgljgezol .gt_column_spanner_outer:last-child {
+#oguqbupyem .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#tjgljgezol .gt_column_spanner {
+#oguqbupyem .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1737,11 +1737,11 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   width: 100%;
 }
 
-#tjgljgezol .gt_spanner_row {
+#oguqbupyem .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#tjgljgezol .gt_group_heading {
+#oguqbupyem .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1767,7 +1767,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   text-align: left;
 }
 
-#tjgljgezol .gt_empty_group_heading {
+#oguqbupyem .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1782,15 +1782,15 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   vertical-align: middle;
 }
 
-#tjgljgezol .gt_from_md > :first-child {
+#oguqbupyem .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#tjgljgezol .gt_from_md > :last-child {
+#oguqbupyem .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#tjgljgezol .gt_row {
+#oguqbupyem .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1809,7 +1809,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   overflow-x: hidden;
 }
 
-#tjgljgezol .gt_stub {
+#oguqbupyem .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1822,7 +1822,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#tjgljgezol .gt_stub_row_group {
+#oguqbupyem .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1836,15 +1836,15 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   vertical-align: top;
 }
 
-#tjgljgezol .gt_row_group_first td {
+#oguqbupyem .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#tjgljgezol .gt_row_group_first th {
+#oguqbupyem .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#tjgljgezol .gt_summary_row {
+#oguqbupyem .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1854,16 +1854,16 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#tjgljgezol .gt_first_summary_row {
+#oguqbupyem .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_first_summary_row.thick {
+#oguqbupyem .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#tjgljgezol .gt_last_summary_row {
+#oguqbupyem .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1873,7 +1873,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-bottom-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_grand_summary_row {
+#oguqbupyem .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1883,7 +1883,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#tjgljgezol .gt_first_grand_summary_row {
+#oguqbupyem .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1893,7 +1893,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-top-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_last_grand_summary_row_top {
+#oguqbupyem .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1903,11 +1903,11 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-bottom-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_striped {
+#oguqbupyem .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#tjgljgezol .gt_table_body {
+#oguqbupyem .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1916,7 +1916,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-bottom-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_footnotes {
+#oguqbupyem .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1930,7 +1930,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-right-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_footnote {
+#oguqbupyem .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1939,7 +1939,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#tjgljgezol .gt_sourcenotes {
+#oguqbupyem .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1953,7 +1953,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-right-color: #D3D3D3;
 }
 
-#tjgljgezol .gt_sourcenote {
+#oguqbupyem .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1961,72 +1961,72 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#tjgljgezol .gt_left {
+#oguqbupyem .gt_left {
   text-align: left;
 }
 
-#tjgljgezol .gt_center {
+#oguqbupyem .gt_center {
   text-align: center;
 }
 
-#tjgljgezol .gt_right {
+#oguqbupyem .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#tjgljgezol .gt_font_normal {
+#oguqbupyem .gt_font_normal {
   font-weight: normal;
 }
 
-#tjgljgezol .gt_font_bold {
+#oguqbupyem .gt_font_bold {
   font-weight: bold;
 }
 
-#tjgljgezol .gt_font_italic {
+#oguqbupyem .gt_font_italic {
   font-style: italic;
 }
 
-#tjgljgezol .gt_super {
+#oguqbupyem .gt_super {
   font-size: 65%;
 }
 
-#tjgljgezol .gt_footnote_marks {
+#oguqbupyem .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#tjgljgezol .gt_asterisk {
+#oguqbupyem .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#tjgljgezol .gt_indent_1 {
+#oguqbupyem .gt_indent_1 {
   text-indent: 5px;
 }
 
-#tjgljgezol .gt_indent_2 {
+#oguqbupyem .gt_indent_2 {
   text-indent: 10px;
 }
 
-#tjgljgezol .gt_indent_3 {
+#oguqbupyem .gt_indent_3 {
   text-indent: 15px;
 }
 
-#tjgljgezol .gt_indent_4 {
+#oguqbupyem .gt_indent_4 {
   text-indent: 20px;
 }
 
-#tjgljgezol .gt_indent_5 {
+#oguqbupyem .gt_indent_5 {
   text-indent: 25px;
 }
 
-#tjgljgezol .katex-display {
+#oguqbupyem .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#tjgljgezol div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#oguqbupyem div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2147,23 +2147,23 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
 <span id="cb49-33"><a href="#cb49-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">fmt_number</span>(<span class="fu">c</span>(<span class="fu">all_of</span>(gal_cols), total_gal), <span class="at">decimals =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="uotdjdrrde" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#uotdjdrrde table {
+<div id="esswesovxb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#esswesovxb table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#uotdjdrrde thead, #uotdjdrrde tbody, #uotdjdrrde tfoot, #uotdjdrrde tr, #uotdjdrrde td, #uotdjdrrde th {
+#esswesovxb thead, #esswesovxb tbody, #esswesovxb tfoot, #esswesovxb tr, #esswesovxb td, #esswesovxb th {
   border-style: none;
 }
 
-#uotdjdrrde p {
+#esswesovxb p {
   margin: 0;
   padding: 0;
 }
 
-#uotdjdrrde .gt_table {
+#esswesovxb .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2189,12 +2189,12 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-left-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_caption {
+#esswesovxb .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#uotdjdrrde .gt_title {
+#esswesovxb .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -2206,7 +2206,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-bottom-width: 0;
 }
 
-#uotdjdrrde .gt_subtitle {
+#esswesovxb .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2218,7 +2218,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-top-width: 0;
 }
 
-#uotdjdrrde .gt_heading {
+#esswesovxb .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2230,13 +2230,13 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-right-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_bottom_border {
+#esswesovxb .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_col_headings {
+#esswesovxb .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2251,7 +2251,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-right-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_col_heading {
+#esswesovxb .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2271,7 +2271,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   overflow-x: hidden;
 }
 
-#uotdjdrrde .gt_column_spanner_outer {
+#esswesovxb .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2283,15 +2283,15 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 4px;
 }
 
-#uotdjdrrde .gt_column_spanner_outer:first-child {
+#esswesovxb .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#uotdjdrrde .gt_column_spanner_outer:last-child {
+#esswesovxb .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#uotdjdrrde .gt_column_spanner {
+#esswesovxb .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2303,11 +2303,11 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   width: 100%;
 }
 
-#uotdjdrrde .gt_spanner_row {
+#esswesovxb .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#uotdjdrrde .gt_group_heading {
+#esswesovxb .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2333,7 +2333,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   text-align: left;
 }
 
-#uotdjdrrde .gt_empty_group_heading {
+#esswesovxb .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2348,15 +2348,15 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   vertical-align: middle;
 }
 
-#uotdjdrrde .gt_from_md > :first-child {
+#esswesovxb .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#uotdjdrrde .gt_from_md > :last-child {
+#esswesovxb .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#uotdjdrrde .gt_row {
+#esswesovxb .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2375,7 +2375,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   overflow-x: hidden;
 }
 
-#uotdjdrrde .gt_stub {
+#esswesovxb .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2388,7 +2388,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#uotdjdrrde .gt_stub_row_group {
+#esswesovxb .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2402,15 +2402,15 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   vertical-align: top;
 }
 
-#uotdjdrrde .gt_row_group_first td {
+#esswesovxb .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#uotdjdrrde .gt_row_group_first th {
+#esswesovxb .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#uotdjdrrde .gt_summary_row {
+#esswesovxb .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2420,16 +2420,16 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#uotdjdrrde .gt_first_summary_row {
+#esswesovxb .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_first_summary_row.thick {
+#esswesovxb .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#uotdjdrrde .gt_last_summary_row {
+#esswesovxb .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2439,7 +2439,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-bottom-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_grand_summary_row {
+#esswesovxb .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2449,7 +2449,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#uotdjdrrde .gt_first_grand_summary_row {
+#esswesovxb .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2459,7 +2459,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-top-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_last_grand_summary_row_top {
+#esswesovxb .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2469,11 +2469,11 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-bottom-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_striped {
+#esswesovxb .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#uotdjdrrde .gt_table_body {
+#esswesovxb .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2482,7 +2482,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-bottom-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_footnotes {
+#esswesovxb .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2496,7 +2496,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-right-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_footnote {
+#esswesovxb .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2505,7 +2505,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#uotdjdrrde .gt_sourcenotes {
+#esswesovxb .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2519,7 +2519,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   border-right-color: #D3D3D3;
 }
 
-#uotdjdrrde .gt_sourcenote {
+#esswesovxb .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2527,72 +2527,72 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
   padding-right: 5px;
 }
 
-#uotdjdrrde .gt_left {
+#esswesovxb .gt_left {
   text-align: left;
 }
 
-#uotdjdrrde .gt_center {
+#esswesovxb .gt_center {
   text-align: center;
 }
 
-#uotdjdrrde .gt_right {
+#esswesovxb .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#uotdjdrrde .gt_font_normal {
+#esswesovxb .gt_font_normal {
   font-weight: normal;
 }
 
-#uotdjdrrde .gt_font_bold {
+#esswesovxb .gt_font_bold {
   font-weight: bold;
 }
 
-#uotdjdrrde .gt_font_italic {
+#esswesovxb .gt_font_italic {
   font-style: italic;
 }
 
-#uotdjdrrde .gt_super {
+#esswesovxb .gt_super {
   font-size: 65%;
 }
 
-#uotdjdrrde .gt_footnote_marks {
+#esswesovxb .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#uotdjdrrde .gt_asterisk {
+#esswesovxb .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#uotdjdrrde .gt_indent_1 {
+#esswesovxb .gt_indent_1 {
   text-indent: 5px;
 }
 
-#uotdjdrrde .gt_indent_2 {
+#esswesovxb .gt_indent_2 {
   text-indent: 10px;
 }
 
-#uotdjdrrde .gt_indent_3 {
+#esswesovxb .gt_indent_3 {
   text-indent: 15px;
 }
 
-#uotdjdrrde .gt_indent_4 {
+#esswesovxb .gt_indent_4 {
   text-indent: 20px;
 }
 
-#uotdjdrrde .gt_indent_5 {
+#esswesovxb .gt_indent_5 {
   text-indent: 25px;
 }
 
-#uotdjdrrde .katex-display {
+#esswesovxb .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#uotdjdrrde div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#esswesovxb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2793,7 +2793,7 @@ $ passenger_miles           &lt;dbl&gt; 7951559, 1881154, 2339926, 261633653, 40
 <pre><code>character(0)</code></pre>
 </div>
 </div>
-<p>Comparing the <code>state</code> column of <code>NTD_SERVICE</code> against R’s built-in <code>state.abb</code> vector leaves 0 missing states, so every one of the 50 states has at least one NTD-reporting transit agency in this data.</p>
+<p>Comparing the <code>state</code> column of <code>NTD_SERVICE</code> against R’s built-in <code>state.abb</code> vector leaves 0 missing states, so all 50 states are represented in the dataset.</p>
 </section>
 </section>
 </section>
@@ -3105,23 +3105,23 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
 <span id="cb72-20"><a href="#cb72-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">fmt_number</span>(emissions_per_upt, <span class="at">decimals =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="bkwuinrmig" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#bkwuinrmig table {
+<div id="pagdzvtihb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#pagdzvtihb table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#bkwuinrmig thead, #bkwuinrmig tbody, #bkwuinrmig tfoot, #bkwuinrmig tr, #bkwuinrmig td, #bkwuinrmig th {
+#pagdzvtihb thead, #pagdzvtihb tbody, #pagdzvtihb tfoot, #pagdzvtihb tr, #pagdzvtihb td, #pagdzvtihb th {
   border-style: none;
 }
 
-#bkwuinrmig p {
+#pagdzvtihb p {
   margin: 0;
   padding: 0;
 }
 
-#bkwuinrmig .gt_table {
+#pagdzvtihb .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -3147,12 +3147,12 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-left-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_caption {
+#pagdzvtihb .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#bkwuinrmig .gt_title {
+#pagdzvtihb .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -3164,7 +3164,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-bottom-width: 0;
 }
 
-#bkwuinrmig .gt_subtitle {
+#pagdzvtihb .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -3176,7 +3176,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-top-width: 0;
 }
 
-#bkwuinrmig .gt_heading {
+#pagdzvtihb .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -3188,13 +3188,13 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-right-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_bottom_border {
+#pagdzvtihb .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_col_headings {
+#pagdzvtihb .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3209,7 +3209,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-right-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_col_heading {
+#pagdzvtihb .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3229,7 +3229,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   overflow-x: hidden;
 }
 
-#bkwuinrmig .gt_column_spanner_outer {
+#pagdzvtihb .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3241,15 +3241,15 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 4px;
 }
 
-#bkwuinrmig .gt_column_spanner_outer:first-child {
+#pagdzvtihb .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#bkwuinrmig .gt_column_spanner_outer:last-child {
+#pagdzvtihb .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#bkwuinrmig .gt_column_spanner {
+#pagdzvtihb .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -3261,11 +3261,11 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   width: 100%;
 }
 
-#bkwuinrmig .gt_spanner_row {
+#pagdzvtihb .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#bkwuinrmig .gt_group_heading {
+#pagdzvtihb .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3291,7 +3291,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   text-align: left;
 }
 
-#bkwuinrmig .gt_empty_group_heading {
+#pagdzvtihb .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -3306,15 +3306,15 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   vertical-align: middle;
 }
 
-#bkwuinrmig .gt_from_md > :first-child {
+#pagdzvtihb .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#bkwuinrmig .gt_from_md > :last-child {
+#pagdzvtihb .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#bkwuinrmig .gt_row {
+#pagdzvtihb .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3333,7 +3333,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   overflow-x: hidden;
 }
 
-#bkwuinrmig .gt_stub {
+#pagdzvtihb .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3346,7 +3346,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#bkwuinrmig .gt_stub_row_group {
+#pagdzvtihb .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3360,15 +3360,15 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   vertical-align: top;
 }
 
-#bkwuinrmig .gt_row_group_first td {
+#pagdzvtihb .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#bkwuinrmig .gt_row_group_first th {
+#pagdzvtihb .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#bkwuinrmig .gt_summary_row {
+#pagdzvtihb .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3378,16 +3378,16 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#bkwuinrmig .gt_first_summary_row {
+#pagdzvtihb .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_first_summary_row.thick {
+#pagdzvtihb .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#bkwuinrmig .gt_last_summary_row {
+#pagdzvtihb .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3397,7 +3397,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-bottom-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_grand_summary_row {
+#pagdzvtihb .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3407,7 +3407,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#bkwuinrmig .gt_first_grand_summary_row {
+#pagdzvtihb .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3417,7 +3417,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-top-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_last_grand_summary_row_top {
+#pagdzvtihb .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3427,11 +3427,11 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-bottom-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_striped {
+#pagdzvtihb .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#bkwuinrmig .gt_table_body {
+#pagdzvtihb .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3440,7 +3440,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-bottom-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_footnotes {
+#pagdzvtihb .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3454,7 +3454,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-right-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_footnote {
+#pagdzvtihb .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -3463,7 +3463,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#bkwuinrmig .gt_sourcenotes {
+#pagdzvtihb .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3477,7 +3477,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-right-color: #D3D3D3;
 }
 
-#bkwuinrmig .gt_sourcenote {
+#pagdzvtihb .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -3485,72 +3485,72 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#bkwuinrmig .gt_left {
+#pagdzvtihb .gt_left {
   text-align: left;
 }
 
-#bkwuinrmig .gt_center {
+#pagdzvtihb .gt_center {
   text-align: center;
 }
 
-#bkwuinrmig .gt_right {
+#pagdzvtihb .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#bkwuinrmig .gt_font_normal {
+#pagdzvtihb .gt_font_normal {
   font-weight: normal;
 }
 
-#bkwuinrmig .gt_font_bold {
+#pagdzvtihb .gt_font_bold {
   font-weight: bold;
 }
 
-#bkwuinrmig .gt_font_italic {
+#pagdzvtihb .gt_font_italic {
   font-style: italic;
 }
 
-#bkwuinrmig .gt_super {
+#pagdzvtihb .gt_super {
   font-size: 65%;
 }
 
-#bkwuinrmig .gt_footnote_marks {
+#pagdzvtihb .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#bkwuinrmig .gt_asterisk {
+#pagdzvtihb .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#bkwuinrmig .gt_indent_1 {
+#pagdzvtihb .gt_indent_1 {
   text-indent: 5px;
 }
 
-#bkwuinrmig .gt_indent_2 {
+#pagdzvtihb .gt_indent_2 {
   text-indent: 10px;
 }
 
-#bkwuinrmig .gt_indent_3 {
+#pagdzvtihb .gt_indent_3 {
   text-indent: 15px;
 }
 
-#bkwuinrmig .gt_indent_4 {
+#pagdzvtihb .gt_indent_4 {
   text-indent: 20px;
 }
 
-#bkwuinrmig .gt_indent_5 {
+#pagdzvtihb .gt_indent_5 {
   text-indent: 25px;
 }
 
-#bkwuinrmig .katex-display {
+#pagdzvtihb .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#bkwuinrmig div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#pagdzvtihb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -3629,23 +3629,23 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
 <span id="cb73-20"><a href="#cb73-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">fmt_number</span>(emissions_per_pm, <span class="at">decimals =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="djxgfndjtm" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#djxgfndjtm table {
+<div id="xtvoawjzlv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#xtvoawjzlv table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#djxgfndjtm thead, #djxgfndjtm tbody, #djxgfndjtm tfoot, #djxgfndjtm tr, #djxgfndjtm td, #djxgfndjtm th {
+#xtvoawjzlv thead, #xtvoawjzlv tbody, #xtvoawjzlv tfoot, #xtvoawjzlv tr, #xtvoawjzlv td, #xtvoawjzlv th {
   border-style: none;
 }
 
-#djxgfndjtm p {
+#xtvoawjzlv p {
   margin: 0;
   padding: 0;
 }
 
-#djxgfndjtm .gt_table {
+#xtvoawjzlv .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -3671,12 +3671,12 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-left-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_caption {
+#xtvoawjzlv .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#djxgfndjtm .gt_title {
+#xtvoawjzlv .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -3688,7 +3688,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-bottom-width: 0;
 }
 
-#djxgfndjtm .gt_subtitle {
+#xtvoawjzlv .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -3700,7 +3700,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-top-width: 0;
 }
 
-#djxgfndjtm .gt_heading {
+#xtvoawjzlv .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -3712,13 +3712,13 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-right-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_bottom_border {
+#xtvoawjzlv .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_col_headings {
+#xtvoawjzlv .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3733,7 +3733,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-right-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_col_heading {
+#xtvoawjzlv .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3753,7 +3753,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   overflow-x: hidden;
 }
 
-#djxgfndjtm .gt_column_spanner_outer {
+#xtvoawjzlv .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3765,15 +3765,15 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 4px;
 }
 
-#djxgfndjtm .gt_column_spanner_outer:first-child {
+#xtvoawjzlv .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#djxgfndjtm .gt_column_spanner_outer:last-child {
+#xtvoawjzlv .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#djxgfndjtm .gt_column_spanner {
+#xtvoawjzlv .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -3785,11 +3785,11 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   width: 100%;
 }
 
-#djxgfndjtm .gt_spanner_row {
+#xtvoawjzlv .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#djxgfndjtm .gt_group_heading {
+#xtvoawjzlv .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3815,7 +3815,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   text-align: left;
 }
 
-#djxgfndjtm .gt_empty_group_heading {
+#xtvoawjzlv .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -3830,15 +3830,15 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   vertical-align: middle;
 }
 
-#djxgfndjtm .gt_from_md > :first-child {
+#xtvoawjzlv .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#djxgfndjtm .gt_from_md > :last-child {
+#xtvoawjzlv .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#djxgfndjtm .gt_row {
+#xtvoawjzlv .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3857,7 +3857,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   overflow-x: hidden;
 }
 
-#djxgfndjtm .gt_stub {
+#xtvoawjzlv .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3870,7 +3870,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#djxgfndjtm .gt_stub_row_group {
+#xtvoawjzlv .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3884,15 +3884,15 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   vertical-align: top;
 }
 
-#djxgfndjtm .gt_row_group_first td {
+#xtvoawjzlv .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#djxgfndjtm .gt_row_group_first th {
+#xtvoawjzlv .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#djxgfndjtm .gt_summary_row {
+#xtvoawjzlv .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3902,16 +3902,16 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#djxgfndjtm .gt_first_summary_row {
+#xtvoawjzlv .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_first_summary_row.thick {
+#xtvoawjzlv .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#djxgfndjtm .gt_last_summary_row {
+#xtvoawjzlv .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3921,7 +3921,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-bottom-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_grand_summary_row {
+#xtvoawjzlv .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3931,7 +3931,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#djxgfndjtm .gt_first_grand_summary_row {
+#xtvoawjzlv .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3941,7 +3941,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-top-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_last_grand_summary_row_top {
+#xtvoawjzlv .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3951,11 +3951,11 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-bottom-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_striped {
+#xtvoawjzlv .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#djxgfndjtm .gt_table_body {
+#xtvoawjzlv .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3964,7 +3964,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-bottom-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_footnotes {
+#xtvoawjzlv .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3978,7 +3978,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-right-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_footnote {
+#xtvoawjzlv .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -3987,7 +3987,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#djxgfndjtm .gt_sourcenotes {
+#xtvoawjzlv .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -4001,7 +4001,7 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   border-right-color: #D3D3D3;
 }
 
-#djxgfndjtm .gt_sourcenote {
+#xtvoawjzlv .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -4009,72 +4009,72 @@ $ passenger_miles     &lt;dbl&gt; 48952547, 53440446, 4850015, 31332336, 1437219
   padding-right: 5px;
 }
 
-#djxgfndjtm .gt_left {
+#xtvoawjzlv .gt_left {
   text-align: left;
 }
 
-#djxgfndjtm .gt_center {
+#xtvoawjzlv .gt_center {
   text-align: center;
 }
 
-#djxgfndjtm .gt_right {
+#xtvoawjzlv .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#djxgfndjtm .gt_font_normal {
+#xtvoawjzlv .gt_font_normal {
   font-weight: normal;
 }
 
-#djxgfndjtm .gt_font_bold {
+#xtvoawjzlv .gt_font_bold {
   font-weight: bold;
 }
 
-#djxgfndjtm .gt_font_italic {
+#xtvoawjzlv .gt_font_italic {
   font-style: italic;
 }
 
-#djxgfndjtm .gt_super {
+#xtvoawjzlv .gt_super {
   font-size: 65%;
 }
 
-#djxgfndjtm .gt_footnote_marks {
+#xtvoawjzlv .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#djxgfndjtm .gt_asterisk {
+#xtvoawjzlv .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#djxgfndjtm .gt_indent_1 {
+#xtvoawjzlv .gt_indent_1 {
   text-indent: 5px;
 }
 
-#djxgfndjtm .gt_indent_2 {
+#xtvoawjzlv .gt_indent_2 {
   text-indent: 10px;
 }
 
-#djxgfndjtm .gt_indent_3 {
+#xtvoawjzlv .gt_indent_3 {
   text-indent: 15px;
 }
 
-#djxgfndjtm .gt_indent_4 {
+#xtvoawjzlv .gt_indent_4 {
   text-indent: 20px;
 }
 
-#djxgfndjtm .gt_indent_5 {
+#xtvoawjzlv .gt_indent_5 {
   text-indent: 25px;
 }
 
-#djxgfndjtm .katex-display {
+#xtvoawjzlv .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#djxgfndjtm div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#xtvoawjzlv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
