@@ -1,5 +1,5 @@
 ---
-title: "An analysis on NYC Homelessness Hotspots, and their Different Challenges"
+title: "An analysis on NYC Homelessness Hotspots and their Different Challenges"
 format:
   html:
     toc: true
