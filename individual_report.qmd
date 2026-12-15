@@ -1,0 +1,774 @@
+---
+title: "An analysis on NYC Homelessness Hotspots, and their Different Challenges"
+format:
+  html:
+    toc: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+## Intro:
+
+In this project, we look at homeless individual(s) sightings from service requests made to New York City's 311 system between January 2020 to October 2026. Our goal is to gain insights for answering the following question:
+
+> **Where are the hotspots for homelessness in New York City, and are there different challenges for them?**
+
+A 311 request can be made when a New Yorker sees an individual in need of shelter. 311 is the service line that is used to request non-emergency NYC services and hence the line is not solely used for homeless sightings. In our use case, we are using a filtered version with requests solely related to homeless sightings. The dataset indicates where homelessness individuals were reportedly sighted, and what happened when the Department of Homeless Services (DHS) sent an outreach team to assist them. In order to determine the hotspots we looked at the following metrics and factors:
+
+- The number of 311 requests made in each neighborhood
+- The type of location where the person was reported (subway, street, store, park)
+- The outcome recorded by DHS once the outreach team arrived
+
+We utilized the following datasets for this project:
+
+- [NYC Open Data, 311 Service Requests — Homeless](https://data.cityofnewyork.us/) (has been updating daily since 2020 and was downloaded on 2026-10-18)
+- [NYC Department of City Planning, Neighborhood Names](https://www.nyc.gov/content/planning/pages/resources/datasets/neighborhood-names) (released on August 2014)
+
+The Neightborhood Names dataset was used to include neighborhood level indicators to the dataset like Midtown etc. This helps us in getting a more top down view of where homeless inviduals might lie instead of address specific. 
+
+## Data Acquisition:
+
+```{r}
+#| code-fold: true
+#| code-summary: "Code for acquiring data: 311 Homeless Service Requests"
+library(tidyverse)
+library(lubridate)
+library(scales)
+library(sf)
+library(gt)
+library(gganimate)
+
+HOMELESS_FILE <- "Homeless_311_20261018.csv"
+
+if(!file.exists(HOMELESS_FILE)){
+    stop("Please download the 311 Homeless extract from NYC Open Data and save it as ",
+         HOMELESS_FILE, " in the same folder as this document.")
+}
+
+# Every column is read as text first, so nothing is silently turned into NA
+# on import (e.g. the coordinates are stored as "1,027,842").
+HOMELESS_RAW <- read_csv(HOMELESS_FILE, col_types = cols(.default = col_character()))
+```
+
+```{r}
+#| code-fold: true
+#| code-summary: "Code for acquiring data: NYC Neighborhood Names"
+load_neighborhoods <- function(){
+    DATA_DIR <- "neighborhood_names"
+    SHP_FILE <- file.path(DATA_DIR, "BYTES NGH Names Aug14", "NGHNameCentroids.shp")
+
+    if(!file.exists(SHP_FILE)){
+        dir.create(DATA_DIR, showWarnings = FALSE)
+        ZIP_FILE <- file.path(DATA_DIR, "nyc_nhoodsnames201408.zip")
+        download.file(paste0("https://s-media.nyc.gov/agencies/dcp/assets/files/zip/",
+                             "data-tools/bytes/neighborhood-names/nyc_nhoodsnames201408.zip"),
+                      ZIP_FILE, mode = "wb")
+        unzip(ZIP_FILE, exdir = DATA_DIR)
+    }
+
+    st_read(SHP_FILE, quiet = TRUE) |>
+        transmute(neighborhood = Name,
+                  borough      = str_to_upper(Borough))
+}
+
+NEIGHBORHOODS <- load_neighborhoods()
+```
+
+## Data Cleaning and Preparation
+
+### Renaming Columns
+
+The 311 extract has 39 columns with many of them being rare indicator columns (for example: Taxi Company Borough and Vehicle Type which are to indicate the borough of the taxi company and TLC-Taxi and Limousine Commission type). These are not relevant to homelessness and are likely present due to how we are using a filtered dataset that is meant to encompass all NYC related complaints. We keep the columns we need and rename them all to be lower-case and underscore-separated. Dates in the dataset are set as text in the form of `"2026 Oct 17 01:49:25 AM"` and so we parse them into proper date-time format. 
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+parse_311_date <- function(x) parse_date_time(x, orders = "Ybd IMS p", tz = "America/New_York")
+
+HOMELESS <- HOMELESS_RAW |>
+    transmute(
+        unique_key      = `Unique Key`,
+        created_date    = parse_311_date(`Created Date`),
+        closed_date     = parse_311_date(`Closed Date`),
+        due_date        = parse_311_date(`Due Date`),
+        status          = Status,
+        problem         = `Problem (formerly Complaint Type)`,
+        location_type   = `Location Type`,
+        community_board = `Community Board`,
+        borough         = Borough,
+        resolution      = str_squish(`Resolution Description`),
+        x_coord         = parse_number(`X Coordinate (State Plane)`),
+        y_coord         = parse_number(`Y Coordinate (State Plane)`)
+    )
+
+glimpse(HOMELESS)
+```
+
+### Checking Data Quality
+
+We want to check how many empty/non-usable values are present in the data like nulls. The table below shows the columns with the most missing values in the original file:
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+n_total <- nrow(HOMELESS_RAW)
+
+HOMELESS_RAW |>
+    summarize(across(everything(), ~ sum(is.na(.x)))) |>
+    pivot_longer(everything(), names_to = "column", values_to = "n_null") |>
+    mutate(pct_null = n_null / n_total) |>
+    filter(column %in% c("Due Date", "Problem Detail (formerly Descriptor)", "Closed Date",
+                         "Incident Address", "Location Type", "Latitude",
+                         "Resolution Description", "Borough")) |>
+    arrange(desc(pct_null)) |>
+    gt() |>
+    cols_label(column   = md("**Column**"),
+               n_null   = md("**Missing Values**"),
+               pct_null = md("*% Missing*")) |>
+    tab_header(title    = "Missing Values in Key Columns",
+               subtitle = "Due Date is completely empty, while location fields are almost always filled in") |>
+    tab_source_note(md("Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_number(n_null, decimals = 0) |>
+    fmt_percent(pct_null, decimals = 1)
+```
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+closed_no_date <- HOMELESS |> filter(status == "Closed", is.na(closed_date)) |> nrow()
+na_location    <- sum(HOMELESS$location_type == "N/A", na.rm = TRUE)
+
+HOMELESS <- HOMELESS |>
+    mutate(hours_to_close     = as.numeric(difftime(closed_date, created_date, units = "hours")),
+           hours_close_vs_due = as.numeric(difftime(closed_date, due_date, units = "hours")))
+
+n_negative <- sum(HOMELESS$hours_to_close < 0, na.rm = TRUE)
+```
+
+We find that the`due_date` is 100% empty, so the "closed vs. due date" column we had intended to create is always `NA` and cannot be used. This column might be empty as due dates are not set by those who assign social workers/DHS workers for performing outreach based off of the initial calls. There are also`r comma(closed_no_date)` requests marked as "Closed" with no closed date-indicating that these cases might be newer and/or did not find a resolution.`r n_negative` requests appear to close before they were opened, which is likely due to entry errors and hence are excluded in our further calculations. We also find `r comma(na_location)` rows where the location type is set as the text `"N/A"` which are are hidden missing values that the function `is.na()` is unable to catch. However, we can still utilize all these instances of null values as data-points for answering geographical questions of where homeless individuals were sighted as `r percent(mean(!is.na(HOMELESS$x_coord)), 0.1)` of requests have coordinates that we can point to. 
+
+### Recoding the Resolution Column
+
+The `resolution` column contains the response DHS provides to the caller who reported the sights after attempting to provide assistance to the individual that they had reported. Luckily, the text in this column seems to be uniform which indicates that a set number of resolution notes are made. If it was not uniform, we would see much more resolution notes taking 1% or less at a time. 
+
+Below, we show the top 10 common resolutions along with their % of all requests to showcase how there is a majority of requests that have a common issue of being not found. We see that the first common resolution and 4th one all convey similar meaning but with different words and hence we can group them. For future use, we add code to group the common resoution sentences into six categorical outcomes so we can compare hotspots more easily:
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+# As the closure text of resolutions are standardized to be the same but are large, for easier reference
+# purposes we add an outcome column with a shorter summary text
+HOMELESS <- HOMELESS |>
+    mutate(outcome = case_when(
+        str_detect(resolution, "could not find")                     ~ "Not found",
+        str_detect(resolution, "did not accept|refused services")    ~ "Refused help",
+        str_detect(resolution, "Police Department")                  ~ "Referred to NYPD",
+        str_detect(resolution, "not have enough information")        ~ "Not enough info",
+        str_detect(resolution, "found and outreach assistance")      ~ "Found and assisted",
+        TRUE                                                         ~ "Other"
+    ))
+
+HOMELESS |>
+    count(resolution, sort = TRUE, name = "n") |>
+    mutate(pct = n / n_total) |>
+    slice_head(n = 10) |>
+    mutate(resolution = str_trunc(resolution, 110)) |>
+    gt() |>
+    cols_label(resolution = md("**Resolution Description**"),
+               n          = md("**Count**"),
+               pct        = md("*% of All Requests*")) |>
+    tab_header(title    = "Top 10 Resolution Descriptions",
+               subtitle = "Most requests end with the outreach team unable to find the person") |>
+    tab_source_note(md("Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_number(n, decimals = 0) |>
+    fmt_percent(pct, decimals = 1)
+
+# One colour per outcome, shared by every outcome chart below
+OUTCOME_COLORS <- c(`Not found` = "#D95F02", `Refused help` = "#1B9E77",
+                    `Referred to NYPD` = "#7570B3", `Not enough info` = "#E6AB02",
+                    `Found and assisted` = "#66A61E", Other = "grey70")
+
+pct_not_found <- mean(HOMELESS$outcome == "Not found")
+pct_refused   <- mean(HOMELESS$outcome == "Refused help")
+pct_assisted  <- mean(HOMELESS$outcome == "Found and assisted")
+```
+
+From doing so, we find that it is indeed rare for a request to end with someone being helped. Based on the new resolution categories, we find that `r percent(pct_not_found, 0.1)` of all requests end with the person not being found, `r percent(pct_refused, 0.1)` end with the person refusing assistance, and only `r percent(pct_assisted, 0.1)` of cases are where the person was found as well as accepted assistance.
+
+## Data Integration: Adding Neighborhoods
+
+With the 311 data we can only get wide area indicators like borough/community board or specific addresses where the person was sighted. Due to how a majority of homeless sighting incidents lead to the individuals no longer being there, we need a wider area wise idea of where homeless individuals tend to be but not wide to the point of just boroughs. Hence, we add indicators of neighborhoods where the individuals were sighted. To get a neighborhood for each request, we use the city's Neighborhood Names file. This file is a set of `r nrow(NEIGHBORHOODS)` points (one label location per neighborhood) rather than boundaries, so we can assign each request to the nearest neighborhood point within its own borough. Both files use the same coordinate system (NY State Plane, in ft), so we can use `sf` directly without re-projecting:
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+# Keep only points inside the NYC bounding box; one request has a coordinate
+# millions of feet away, which is likely due to an entry error.
+REQUEST_POINTS <- HOMELESS |>
+    filter(between(x_coord, 900000, 1070000),
+           between(y_coord, 110000, 280000),
+           borough %in% NEIGHBORHOODS$borough) |>
+    st_as_sf(coords = c("x_coord", "y_coord"), crs = st_crs(NEIGHBORHOODS))
+
+REQUEST_NEIGHBORHOOD <- REQUEST_POINTS |>
+    group_split(borough) |>
+    map(function(reqs){
+        nb <- NEIGHBORHOODS |> filter(borough == reqs$borough[1])
+        tibble(unique_key   = reqs$unique_key,
+               neighborhood = nb$neighborhood[st_nearest_feature(reqs, nb)])
+    }) |>
+    list_rbind()
+
+HOMELESS <- HOMELESS |> left_join(REQUEST_NEIGHBORHOOD, by = "unique_key")
+```
+
+`r percent(mean(!is.na(HOMELESS$neighborhood)), 0.1)` of all requests are matched to a neighborhood. Four neighborhood names (Chelsea, Murray Hill, Sunnyside and Bay Terrace) are common across two boroughs, so we always group by borough as well as neighborhood.
+
+## Where Are the Hotspots?
+
+### How are requests spread across the city?
+
+We add a grid of hexagons, each about half a mile across, over the city via our dataset and use `st_join()` to count how many requests fall inside each one.
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+#| fig-height: 8
+HEX_GRID <- st_make_grid(REQUEST_POINTS, cellsize = 2500, square = FALSE) |>
+    st_sf() |>
+    mutate(hex_id = row_number())
+
+REQUEST_HEX <- REQUEST_POINTS |>
+    select(unique_key, created_date) |>
+    st_join(HEX_GRID, join = st_within) |>
+    st_drop_geometry()
+
+HEX_COUNTS <- HEX_GRID |>
+    inner_join(REQUEST_HEX |> count(hex_id, name = "n_requests"), by = "hex_id")
+
+# Labels for the 10 neighborhoods with the most requests. All ten sit close
+# together in Manhattan, so the boxes are stacked in a column over the empty
+# New Jersey side of the map (in north-to-south order, evenly spaced so they
+# never overlap) and joined to each neighborhood's point with a leader line.
+HEX_LABELS <- HOMELESS |>
+    filter(!is.na(neighborhood)) |>
+    count(borough, neighborhood, name = "n_requests", sort = TRUE) |>
+    slice_head(n = 10) |>
+    inner_join(NEIGHBORHOODS, by = c("borough", "neighborhood")) |>
+    st_as_sf() |>
+    mutate(x = st_coordinates(geometry)[, 1],
+           y = st_coordinates(geometry)[, 2]) |>
+    st_drop_geometry() |>
+    arrange(desc(y)) |>
+    mutate(label   = paste0(neighborhood, ": ", comma(n_requests)),
+           label_x = 962000,
+           label_y = seq(258000, 180000, length.out = n()))
+
+ggplot(HEX_COUNTS) +
+    geom_sf(aes(fill = n_requests), color = NA) +
+    geom_segment(data = HEX_LABELS,
+                 aes(x = label_x, y = label_y, xend = x, yend = y),
+                 color = "grey30", linewidth = 0.3) +
+    geom_point(data = HEX_LABELS, aes(x = x, y = y),
+               shape = 21, fill = "white", color = "black", size = 1.6) +
+    geom_label(data = HEX_LABELS, aes(x = label_x, y = label_y, label = label),
+               hjust = 1, size = 3, label.size = 0.25) +
+    scale_fill_viridis_c(option = "blues", direction = -1, trans = "log10",
+                         labels = label_comma(), name = "Requests\n(log scale)") +
+    theme_bw() +
+    theme(axis.text = element_blank(), axis.ticks = element_blank()) +
+    xlab(NULL) + ylab(NULL) +
+    ggtitle("Homeless 311 Requests Across New York City, 2020 – 2026",
+            subtitle = "Each hexagon is about half a mile wide; labels show the 10 neighborhoods with the most requests") +
+    labs(caption = "Data from NYC Open Data, 311 Service Requests — Homeless;\nneighborhoods from NYC DCP Neighborhood Names")
+```
+
+From the map we can see that requests are spread across all five boroughs, but the clusters  form a solid area of neighborhoods in Manhattan (from the Lincoln Square to even the Financial District). We see that smaller dark clusters also appear in Downtown Brooklyn, in parts of central Queens and in the South Bronx. As indicated by the map though, neighborhoods in Manhattan accounts for the majority of sightings with `r percent(mean(HOMELESS$borough == "MANHATTAN"), 0.1)`.
+
+### Which neighborhoods receive the most requests? 
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+NEIGHBORHOOD_COUNTS <- HOMELESS |>
+    filter(!is.na(neighborhood)) |>
+    count(borough, neighborhood, name = "n_requests", sort = TRUE) |>
+    mutate(pct = n_requests / n_total, cumulative_pct = cumsum(pct))
+
+TOP10 <- NEIGHBORHOOD_COUNTS |> slice_head(n = 10)
+top10_share <- sum(TOP10$pct)
+
+TOP10 |>
+    mutate(borough = str_to_title(borough)) |>
+    gt() |>
+    cols_label(borough        = md("**Borough**"),
+               neighborhood   = md("**Neighborhood**"),
+               n_requests     = md("**Requests**"),
+               pct            = md("% of All Requests"),
+               cumulative_pct = md("*Cumulative %*")) |>
+    tab_header(title    = "The 10 Neighborhoods with the Most Homeless 311 Requests",
+               subtitle = "All ten are in Manhattan, and Midtown alone receives 1 in every 10 requests") |>
+    tab_source_note(md("Data from NYC Open Data, *311 Service Requests — Homeless*; neighborhoods from NYC DCP *Neighborhood Names*")) |>
+    fmt_number(n_requests, decimals = 0) |>
+    fmt_percent(c(pct, cumulative_pct), decimals = 1)
+```
+
+Out of `r nrow(NEIGHBORHOOD_COUNTS)` neighborhoods, the top ten account for `r percent(top10_share, 0.1)` of every homeless request in the city. Midtown accounts for the majority with `r comma(TOP10$n_requests[1])` requests, almost twice as many as second-most- Lincoln Square which has `r comma(TOP10$n_requests[2])`.
+
+### Where are the top 10 hotspots located?
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+#| fig-height: 9
+TOP10_POINTS <- NEIGHBORHOODS |>
+    inner_join(NEIGHBORHOOD_COUNTS, by = c("borough", "neighborhood")) |>
+    mutate(is_top10 = row_number(desc(n_requests)) <= 10)
+
+# Label positions: to the right of each bubble, with Midtown South and
+# Murray Hill pushed apart vertically because their points sit side by side
+TOP10_LABELS <- TOP10_POINTS |>
+    filter(is_top10) |>
+    mutate(x = st_coordinates(geometry)[, 1], y = st_coordinates(geometry)[, 2]) |>
+    st_drop_geometry() |>
+    mutate(y = y + case_when(neighborhood == "Murray Hill"   ~  900,
+                             neighborhood == "Midtown South" ~ -900,
+                             TRUE                            ~    0))
+
+# A sample of individual requests in grey traces out Manhattan's street grid
+set.seed(9750)
+MANHATTAN_SAMPLE <- REQUEST_POINTS |> filter(borough == "MANHATTAN") |> slice_sample(n = 40000)
+
+ggplot() +
+    geom_sf(data = MANHATTAN_SAMPLE, color = "grey75", size = 0.1, alpha = 0.4) +
+    geom_sf(data = TOP10_POINTS |> filter(borough == "MANHATTAN"),
+            aes(size = n_requests, color = is_top10), alpha = 0.7) +
+    geom_text(data = TOP10_LABELS, aes(x = x + 1600, y = y, label = neighborhood),
+              size = 3.2, hjust = 0, fontface = "bold") +
+    coord_sf(xlim = c(976000, 1006000), ylim = c(192000, 228000), datum = NA) +
+    scale_size_area(max_size = 14, labels = label_comma(), name = "Requests") +
+    scale_color_manual(values = c(`TRUE` = "#2A70B3", `FALSE` = "grey50"),
+                       labels = c(`TRUE` = "Top 10", `FALSE` = "Other"), name = NULL) +
+    theme_bw() +
+    xlab(NULL) + ylab(NULL) +
+    ggtitle("The Top 10 Hotspots Form One Corridor from Lower Manhattan to Lincoln Square",
+            subtitle = "Bubble size shows the number of requests matched to each Manhattan neighborhood") +
+    labs(caption = "Data from NYC Open Data, 311 Service Requests — Homeless; neighborhoods from NYC DCP Neighborhood Names")
+```
+
+When zooming into Manhattan, the hotspots seem to line up with number of requests dwindling down the further down the island that we go. These areas align with the island's busy commercial districts and major transit hubs: Penn Station and Times Square (Midtown, Clinton), Grand Central (Murray Hill), Union Square (Flatiron), West 4th Street station (Greenwich Village) and Fulton Center (Financial District).
+
+## How Have the Hotspots Changed Over Time?
+
+### Is there a seasonal pattern?
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+SEASONAL <- HOMELESS |>
+    filter(year(created_date) <= 2025) |>
+    count(month = month(created_date, label = TRUE), name = "n_requests") |>
+    mutate(pct = n_requests / sum(n_requests))
+
+peak_month   <- SEASONAL |> slice_max(pct, n = 1)
+trough_month <- SEASONAL |> slice_min(pct, n = 1)
+
+SEASONAL |>
+    ggplot(aes(x = month, y = pct, fill = pct)) +
+    geom_col() +
+    scale_y_continuous(labels = label_percent()) +
+    scale_fill_distiller(palette = "Blues", direction = 1) +
+    theme_bw() +
+    theme(legend.position = "none") +
+    xlab(NULL) +
+    ylab("Share of Annual Requests") +
+    ggtitle("Homeless 311 Requests Peak in Late Summer",
+            subtitle = "Share of requests made in each month, 2020 – 2025") +
+    labs(caption = "Data from NYC Open Data, 311 Service Requests — Homeless")
+```
+
+Requests semm to follow a seasonal trend that is consistent across years. `r peak_month$month` receives `r percent(peak_month$pct, 0.1)` of a year's requests, while `r trough_month$month` receives only `r percent(trough_month$pct, 0.1)`. This drop in numbers might likely be attributed to how in colder times of the year within the East Coast, people are more inclined to move indoors-into shelters, stations and other buildings.
+
+### How have the top 10 neighborhoods changed? 
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+last_full_quarter <- floor_date(max(HOMELESS$created_date), "quarter") - days(1)
+
+TOP10_QUARTERLY <- HOMELESS |>
+    inner_join(TOP10 |> select(borough, neighborhood), by = c("borough", "neighborhood")) |>
+    mutate(quarter = as_date(floor_date(created_date, "quarter"))) |>
+    filter(quarter <= last_full_quarter) |>
+    count(quarter, neighborhood, name = "n_requests") |>
+    complete(quarter, neighborhood, fill = list(n_requests = 0)) |>
+    mutate(neighborhood = factor(neighborhood, levels = TOP10$neighborhood))
+
+TOP10_TREND <- TOP10_QUARTERLY |>
+    ggplot(aes(x = quarter, y = n_requests, color = neighborhood)) +
+    geom_point() +
+    geom_line() +
+    theme_bw() +
+    theme(legend.position = "bottom") +
+    xlab("Quarter") +
+    ylab("Number of Homeless 311 Requests") +
+    scale_color_brewer(type = "qual", palette = "Paired", name = "Neighborhood") +
+    guides(color = guide_legend(nrow = 4)) +
+    ggtitle("Homeless 311 Requests per Quarter, Top 10 Neighborhoods",
+            subtitle = "Midtown has pulled away from every other hotspot since 2021") +
+    labs(caption = "Data from NYC Open Data, 311 Service Requests — Homeless")
+
+dir.create("output", showWarnings = FALSE)
+
+anim_save("output/hotspots_top10_trend.gif",
+          animate(TOP10_TREND + transition_reveal(quarter),
+                  nframes = 120, fps = 12, end_pause = 25,
+                  width = 900, height = 650, units = "px", res = 100,
+                  renderer = gifski_renderer()))
+
+knitr::include_graphics("output/hotspots_top10_trend.gif")
+```
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+midtown_2020 <- HOMELESS |> filter(neighborhood == "Midtown", year(created_date) == 2020) |> nrow()
+midtown_2024 <- HOMELESS |> filter(neighborhood == "Midtown", year(created_date) == 2024) |> nrow()
+```
+
+All the neighborhood seem to share the same summer peaks, which corroborates our seasonal observation from the last plot. When taking a closer look at Midtown, we see that the number of homeless sightings in the area has grown far faster than the rest: climbing from `r comma(midtown_2020)` requests in 2020 to `r comma(midtown_2024)` in 2024, which is more than double its initial. 
+
+### Has the borough mix shifted?
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+#| fig-height: 6
+# Monthly requests per borough for the first and last full years in the data.
+# complete() fills any month with no requests as 0 so the areas stack cleanly.
+BOROUGH_MONTHLY <- HOMELESS |>
+    mutate(year = year(created_date), month = month(created_date)) |>
+    filter(year %in% c(2020, 2025), borough != "Unspecified") |>
+    count(year, month, borough, name = "n_requests") |>
+    complete(year, month, borough, fill = list(n_requests = 0)) |>
+    mutate(borough = str_to_title(borough),
+           borough = fct_reorder(borough, n_requests, .fun = sum))
+
+ggplot(BOROUGH_MONTHLY, aes(x = month, y = n_requests, fill = borough)) +
+    geom_area(color = "white", linewidth = 0.2) +
+    facet_wrap(~ year, ncol = 2) +
+    scale_x_continuous(breaks = 1:12, labels = month.abb) +
+    scale_y_continuous(labels = label_comma()) +
+    scale_fill_brewer(palette = "GnBu", name = "Borough") +
+    theme_bw() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1),
+          legend.position = "bottom") +
+    xlab("Month") + ylab("Number of Requests") +
+    ggtitle("Homeless 311 Requests by Borough, 2020 vs. 2025",
+            subtitle = "Monthly requests stacked by borough; Manhattan makes up the largest share in both years") +
+    labs(caption = "Data from NYC Open Data, 311 Service Requests — Homeless")
+```
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+BOROUGH_YEARLY <- HOMELESS |> count(borough, year = year(created_date))
+by <- function(b, y) BOROUGH_YEARLY |> filter(borough == b, year == y) |> pull(n)
+```
+
+From comparing 2020 with 2025, we can see that Manhattan has consistently had the largest band in every month between the two years, and its share seems to be growing with its band taking larger chunks from Brooklyn. It is also worth noting that Queens shrinks a-bit, falling from `r comma(by("QUEENS", 2020))` requests in 2020 to `r comma(by("QUEENS", 2025))` in 2025, while the Bronx grows rapidly from `r comma(by("BRONX", 2024))` requests in 2024 to `r comma(by("BRONX", 2025))` in 2025. Brooklyn seems to be consistent with the same level of band across between the two years.
+
+### Which neighborhoods are rising and falling? 
+
+We focus our comparison to be 2021 against 2025. We decided to not to use 2020 because the pandemic changed how 311 was used that year, and we also omit 2026 because the extract ends in October-not allowing for a fair year over year fair comparison.
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+CHANGE <- HOMELESS |>
+    filter(!is.na(neighborhood), year(created_date) %in% c(2021, 2025)) |>
+    count(borough, neighborhood, year = year(created_date)) |>
+    pivot_wider(names_from = year, values_from = n, values_fill = 0) |>
+    filter(`2025` >= 300) |>
+    mutate(change = `2025` - `2021`, pct_change = `2025` / pmax(`2021`, 1) - 1)
+
+bind_rows(CHANGE |> slice_max(change, n = 5) |> mutate(direction = "Fastest rising"),
+          CHANGE |> slice_min(change, n = 5) |> mutate(direction = "Fastest falling")) |>
+    mutate(borough = str_to_title(borough)) |>
+    group_by(direction) |>
+    gt() |>
+    cols_label(borough      = md("**Borough**"),
+               neighborhood = md("**Neighborhood**"),
+               `2021`       = md("**2021**"),
+               `2025`       = md("**2025**"),
+               change       = md("Change"),
+               pct_change   = md("*% Change*")) |>
+    tab_header(title    = "Neighborhoods with the Largest Change in Requests, 2021 vs. 2025",
+               subtitle = "The Bronx's Concourse is the fastest-growing hotspot outside Manhattan") |>
+    tab_source_note(md("Neighborhoods with at least 300 requests in 2025. Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_number(c(`2021`, `2025`, change), decimals = 0) |>
+    fmt_percent(pct_change, decimals = 0)
+```
+
+Midtown and Clinton had the highest difference in number of requests, but the alarming result here is the Concourse in the Bronx, which grew from `r CHANGE |> filter(neighborhood == "Concourse") |> pull("2021")` requests in 2021 to `r CHANGE |> filter(neighborhood == "Concourse") |> pull("2025")` in 2025 which is a 738% increase. We find that the Financial District, the Upper West Side and Sutton Place all saw requests fall by more than a quarter.
+
+## Are There Different Challenges for Each Hotspot?
+
+In order to understand the challenges faced by each hotspot, we compare the type of place each hotspot is and what tends to happen when outreach teams arrive there
+
+### Where are people reported within each hotspot? 
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+HOTSPOT_PROFILE <- HOMELESS |>
+    inner_join(TOP10 |> select(borough, neighborhood), by = c("borough", "neighborhood")) |>
+    group_by(neighborhood) |>
+    summarize(n_requests  = n(),
+              pct_subway  = mean(location_type == "Subway", na.rm = TRUE),
+              pct_street  = mean(location_type == "Street/Sidewalk", na.rm = TRUE),
+              pct_store   = mean(location_type == "Store/Commercial", na.rm = TRUE),
+              pct_notfound = mean(outcome == "Not found"),
+              pct_refused = mean(outcome == "Refused help"),
+              pct_nypd    = mean(outcome == "Referred to NYPD"),
+              median_hours = median(hours_to_close[hours_to_close >= 0], na.rm = TRUE)) |>
+    arrange(desc(n_requests))
+
+CITY <- HOMELESS |>
+    summarize(pct_subway   = mean(location_type == "Subway", na.rm = TRUE),
+              pct_notfound = mean(outcome == "Not found"),
+              pct_refused  = mean(outcome == "Refused help"),
+              pct_nypd     = mean(outcome == "Referred to NYPD"),
+              median_hours = median(hours_to_close[hours_to_close >= 0], na.rm = TRUE))
+
+HOTSPOT_PROFILE |>
+    gt() |>
+    cols_label(neighborhood = md("**Neighborhood**"),
+               n_requests   = md("**Requests**"),
+               pct_subway   = md("Subway"),
+               pct_street   = md("Street"),
+               pct_store    = md("Store"),
+               pct_notfound = md("Not Found"),
+               pct_refused  = md("Refused"),
+               pct_nypd     = md("NYPD"),
+               median_hours = md("*Median Hours to Close*")) |>
+    tab_spanner(label = "Where the person was reported", columns = c(pct_subway, pct_street, pct_store)) |>
+    tab_spanner(label = "What happened", columns = c(pct_notfound, pct_refused, pct_nypd)) |>
+    tab_header(title    = "Profile of the Top 10 Hotspots",
+               subtitle = "Subway-heavy hotspots lose people more often; Civic Center and Lincoln Square see the most refusals") |>
+    tab_source_note(md("Darker cells are higher within each column. Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_number(n_requests, decimals = 0) |>
+    fmt_percent(starts_with("pct_"), decimals = 1) |>
+    fmt_number(median_hours, decimals = 1) |>
+    data_color(columns = c(pct_subway, pct_notfound, pct_refused, pct_nypd, median_hours),
+               palette = c("white", "#2A70B3"))
+```
+
+### What happens when outreach teams arrive? 
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+#| fig-height: 6
+HOMELESS |>
+    inner_join(TOP10 |> select(borough, neighborhood), by = c("borough", "neighborhood")) |>
+    count(neighborhood, outcome) |>
+    group_by(neighborhood) |>
+    mutate(pct = n / sum(n)) |>
+    ungroup() |>
+    mutate(neighborhood = factor(neighborhood, levels = rev(HOTSPOT_PROFILE$neighborhood)),
+           outcome = factor(outcome, levels = c("Other", "Found and assisted", "Not enough info",
+                                                "Referred to NYPD", "Refused help", "Not found"))) |>
+    ggplot(aes(x = neighborhood, y = pct, fill = outcome)) +
+    geom_col() +
+    coord_flip() +
+    scale_y_continuous(labels = label_percent()) +
+    scale_fill_brewer(palette = "GnBu", name = NULL,
+                      direction = 1,
+                      guide = guide_legend(reverse = TRUE)) +
+    theme_bw() +
+    theme(legend.position = "bottom") +
+    xlab(NULL) +
+    ylab("Share of Requests") +
+    ggtitle("Outcome of Homeless 311 Requests in the Top 10 Hotspots",
+            subtitle = "In every hotspot, the most common result is that the person could not be found") +
+    labs(caption = "Data from NYC Open Data, 311 Service Requests — Homeless")
+```
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+p <- function(nb, col) HOTSPOT_PROFILE |> filter(neighborhood == nb) |> pull({{ col }})
+```
+
+Based on the profile table and the chart, the ten hotspots share the same common problem of having a majority of cases where individual(s) were not found. Not accounting for the different caveats present in these neighborhoods that are not captured by our dataset, based on our findings we can make the following claims:  
+
+**1. Transit hubs are where homeless invidual(s) migrate within before help arrives.** The Financial District (`r percent(p("Financial District", pct_subway), 0.1)` of requests in the subway), Chelsea, Midtown South and Greenwich Village all have far more subway reports than the city average of `r percent(CITY$pct_subway, 0.1)`. They also have the highest "not found" rates with Financial District and Chelsea having `r percent(p("Financial District", pct_notfound), 0.1)` and `r percent(p("Chelsea", pct_notfound), 0.1)` respectively. We can see how this might be the case as someone sleeping on a train or a platform would find it relatively easy to gain significat distance away their inital sighting and hence by the time that help arrives, it is too late. With these areas being well known for having commercial buildings as offices and inadvertently more available pathways to be reached via subway lines, it makes sense why these areas would have higher "Not found" instances within subways. 
+
+**2. Midtown is a street-level hotspot with saturated outreach resources.** Midtown is different from the transit hubs as almost half of requests there (`r percent(p("Midtown", pct_street), 0.1)`) are on the street or sidewalk, as well as `r percent(p("Midtown", pct_store), 0.1)` are at stores and businesses. It also has the slowest median response time out of all hotspots, with `r round(p("Midtown", median_hours), 1)` hours. To put this in perspective, the city-wide median is `r round(CITY$median_hours, 1)` hours. Midtown also has the lowest police referral rate (`r percent(p("Midtown", pct_nypd), 0.1)`) among the  10 hubspots. With `r comma(p("Midtown", n_requests))` requests, the challenge in Midtown seems to be that the volume of assistance needed is far greater than available resources hence, resolution time for raised instances are so high.
+
+**3. Engagement hotspots, where people are found but decline help.** Civic Center and Lincoln Square have the highest refusal rates out of the ten hotspots, at `r percent(p("Civic Center", pct_refused), 0.1)` and `r percent(p("Lincoln Square", pct_refused), 0.1)`respectively. This is in comparison to `r percent(CITY$pct_refused, 0.1)` being the overall rate. Outreach teams in these areas tend to find the individual(s) there but they are also more often decline help based on the combination of the lower "Not Found" rates and higher "Refused" rates. 
+
+### How concentrated is the "not found" problem? 
+
+Because "not found" is the most common outcome across hotspots, we check whether it is concentrated in a few places:
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+#| fig-height: 7
+NOT_FOUND <- HOMELESS |>
+    filter(outcome == "Not found", !is.na(neighborhood)) |>
+    count(borough, neighborhood, sort = TRUE, name = "n") |>
+    mutate(pct = n / sum(n))
+
+top5_nf_share <- sum(NOT_FOUND$pct[1:5])
+
+bind_rows(NOT_FOUND |> slice_head(n = 4) |> select(slice = neighborhood, n, pct),
+          tibble(slice = "All other\nneighborhoods", n = sum(NOT_FOUND$n[-(1:5)]),
+                 pct = 1 - top5_nf_share)) |>
+    mutate(slice = fct_inorder(slice),
+           ymax = cumsum(pct), ymin = lag(ymax, default = 0), ymid = (ymin + ymax) / 2,
+           label = paste0(slice, "\n", percent(pct, 0.1))) |>
+    ggplot() +
+    geom_rect(aes(xmin = 3, xmax = 4, ymin = ymin, ymax = ymax, fill = slice), color = "white") +
+    geom_text(aes(x = 4.75, y = ymid, label = label), size = 3.2) +
+    annotate("text", x = 0, y = 0, label = percent(top5_nf_share, 0.1), size = 7, fontface = "bold") +
+    coord_polar(theta = "y") +
+    xlim(c(0, 4.9)) +
+    scale_fill_brewer(palette = "GnBu", name = NULL,
+                      direction = 1,
+                      guide = guide_legend(reverse = TRUE)) +
+    theme_void() +
+    theme(legend.position = "none") +
+    ggtitle("Top 5 Neighborhoods Where the Person Could Not Be Found",
+            subtitle = "The top 5 of over 300 neighborhoods hold a quarter of all 'could not find' requests") +
+    labs(caption = "Data from NYC Open Data, 311 Service Requests — Homeless; neighborhoods from NYC DCP Neighborhood Names")
+```
+
+Five neighborhoods in Manhattan, account for `r percent(top5_nf_share, 0.1)` of every "could not find" request in the city. Faster dispatch of outreach teams in these areas could potentially address a large share of the problem.
+
+### Do the outer boroughs face different challenges? 
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+HOMELESS |>
+    filter(borough != "Unspecified") |>
+    group_by(borough) |>
+    summarize(n_requests   = n(),
+              pct_residential = mean(location_type == "Residential Building/House", na.rm = TRUE),
+              pct_subway   = mean(location_type == "Subway", na.rm = TRUE),
+              pct_notfound = mean(outcome == "Not found"),
+              pct_refused  = mean(outcome == "Refused help"),
+              pct_assisted = mean(outcome == "Found and assisted")) |>
+    arrange(desc(n_requests)) |>
+    mutate(borough = str_to_title(borough)) |>
+    gt() |>
+    cols_label(borough         = md("**Borough**"),
+               n_requests      = md("**Requests**"),
+               pct_residential = md("Residential Building"),
+               pct_subway      = md("Subway"),
+               pct_notfound    = md("Not Found"),
+               pct_refused     = md("Refused"),
+               pct_assisted    = md("*Found and Assisted*")) |>
+    tab_header(title    = "Location and Outcome of Requests by Borough",
+               subtitle = "The Bronx has the most reports from residential buildings and the highest assistance rate") |>
+    tab_source_note(md("Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_number(n_requests, decimals = 0) |>
+    fmt_percent(starts_with("pct_"), decimals = 1) |>
+    data_color(columns = starts_with("pct_"), palette = c("white", "steelblue"))
+```
+
+Outside Manhattan, the challenges seem to be different. In the Bronx, we see that a majority of requests a homeless individual being within a residential building, compared with Manhattan having the lowest instances of this type of location. Bronx also has the most instances of finding the person and help being accepted. Staten Island has the highest refusal rate of any borough, and Queens has the highest share of reported homeless sighting in a subway out of all five boroughs, even higher than Manhattan by 4.3%.
+
+### Has the response itself changed over time? 
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+OUTCOME_YEARLY <- HOMELESS |>
+    filter(year(created_date) <= 2025) |>
+    count(year = year(created_date), outcome) |>
+    group_by(year) |>
+    mutate(pct = n / sum(n)) |>
+    ungroup()
+
+nf_2020 <- OUTCOME_YEARLY |> filter(year == 2020, outcome == "Not found") |> pull(pct)
+nf_2025 <- OUTCOME_YEARLY |> filter(year == 2025, outcome == "Not found") |> pull(pct)
+pd_2020 <- OUTCOME_YEARLY |> filter(year == 2020, outcome == "Referred to NYPD") |> pull(pct)
+
+OUTCOME_YEARLY |>
+    filter(outcome != "Other") |>
+    ggplot(aes(x = year, y = pct, color = outcome)) +
+    geom_point() +
+    geom_line() +
+    scale_y_continuous(labels = label_percent()) +
+    scale_color_brewer(palette = "GnBu", name = NULL,
+                       direction = 1) + 
+    theme_bw() +
+    theme(legend.position = "bottom") +
+    xlab("Year") +
+    ylab("Share of Requests") +
+    ggtitle("Outcome of Homeless 311 Requests by Year",
+            subtitle = "'Not found' has nearly tripled since 2020, while police referrals collapsed after 2020") +
+    labs(caption = "Data from NYC Open Data, 311 Service Requests — Homeless")
+```
+
+We find that in 2020, `r percent(pd_2020, 0.1)` of requests were passed to the NYPD and by 2022 this had decreased to about 6%, and it has stayed near or below 10% ever since then. Over the same period, the "not found" share climbed from `r percent(nf_2020, 0.1)` in 2020 to `r percent(nf_2025, 0.1)` in 2025. 
+
+### How long does it take to close a request? 
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+#| fig-height: 6
+HOMELESS |>
+    filter(hours_to_close >= 0, borough != "Unspecified") |>
+    mutate(month = floor_date(created_date, "month")) |>
+    group_by(borough, month) |>
+    summarize(median_hours = median(hours_to_close), .groups = "drop") |>
+    # Manhattan, Feb 2021 has a median of ~213 hours, about 50x every other month
+    filter(!(borough == "MANHATTAN" & month == ymd("2021-02-01", tz = "America/New_York"))) |>
+    ggplot(aes(x = month, y = median_hours, color = borough)) +
+    geom_line() +
+    geom_point(size = 0.8) +
+    scale_color_brewer(type = "qual", palette = 2, name = NULL) +
+    theme_bw() +
+    theme(legend.position = "bottom") +
+    xlab(NULL) +
+    ylab("Median Hours to Close") +
+    ggtitle("Median Time to Close a Homeless 311 Request, by Borough",
+            subtitle = "Response times rose through 2022, fell below one hour in 2023 – 2024, and rose again in 2025") +
+    labs(caption = "Manhattan, Feb 2021 (213 hours) removed as an outlier. Data from NYC Open Data, 311 Service Requests — Homeless")
+```
+
+We find that the amount of hours to resolve a request rose steadily through 2022 across boroughs and then dropped below an hour for most of 2023 and 2024. It climbed back to between three and ten hours in 2025, with reaching a peak in winter/start of 2026. Staten Island's line seems to be the most volatile because there are  very few requests per month there. The longer resolution time connects directly to the "not found" overall trend we have been seeing where it seems that the longer a team takes to arrive, the more likely the person has migrated. 
+
+## Summary of Findings
+
+We find that ten Manhattan neighborhoods, from the Financial District to Lincoln Square, account for `r percent(top10_share, 0.1)` of all homeless 311 requests. Midtown by itself accounts for a majority of homeless individual sightings. This has stayed consistent every year since 2020, with some shifting trends like requests growing in the Bronx's Concourse neighborhood whereas it is decreasing in Financial District. 
+
+The hotspots do face different challenges:
+
+* **Transit hubs:** Financial District, Chelsea, Midtown South, Greenwich Village tend to have a large majority of requests occurring in subways and also resolution of sightings ending with "Not found" by the time that outreach teams arrive there.
+* **Resource saturated hotspot-Midtown:** faces the highest volume of requests with a large proportion being of sightings being on the streets. It also faces the challenge of having the slowest response among all the identified hubspots with taking upto 5 hours to close a request. 
+* **Unmoving hotspots:** Neighborhoods like the Civic Center and Lincoln Square are where homeless individual(s) are found but they decline assistance. 
+* **Outer-borough hotspots:** These are areas like in the Bronx that involve residential buildings far more often and has seen the highest increase in number of requests across the years.
+
+Across all hubspots, the following trends can be found: requests peak every summer, and the share of outreaches ending with the reported individual(s) as "not found" has nearly tripled since 2020. We hope this analysis helps to assist in ensuring more timely and effective outreach to assist those that are suffering from homelessness.
+
+### Limitations
+
+Our results come with three caveats:
+- 311 requests measure where homelessness is reported, which in NYC tend to be busy commercial areas full of commuters and hence does not include potential homeless individul(s) being in quieter residential ares without as many commuters 
+- Our neighborhoods come from the nearest label point in a relatively old-2014 file, so large neighborhoods such as Midtown absorb some requests from their neighbors. 
+- The "Subway" location type appears in only about 1% of requests in 2020 before jumping to over 30% in 2021, which can be attributed to there not many commuters during COVID. This is why we judgementally decided to not use 2020 data when making neighborhood wise comparison to ensure a proper baseline. We still included 2020 in overall counts to not disregard how there were still records of individuals people suffering from homelessness that year. 
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+Claude was used to generate code and assist in brainstorming ideas for visualizations. Gemini was also used to make color updates for data visuals. 
+
+:::

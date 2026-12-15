@@ -184,6 +184,23 @@ subway_stations <- st_read("https://data.ny.gov/resource/39hk-dx4f.geojson",
                            quiet=TRUE) |>
   select(-borough) # We're going to use borough as an example later so drop
 
+# Load packages
+library(sf)
+library(dplyr)
+
+# Read subway lines
+subway_lines <- st_read(
+  "https://data.ny.gov/resource/s692-irgq.geojson",
+  quiet = TRUE
+)
+
+# Read subway stations and remove borough column
+subway_stations <- st_read(
+  "https://data.ny.gov/resource/39hk-dx4f.geojson",
+  quiet = TRUE
+) |>
+  select(-borough)
+
 # Install the package (only needed once)
 install.packages("tidycensus")
 
@@ -209,3 +226,90 @@ nyc_tracts <- get_acs(
   rename(population = estimate) |>
   select(-GEOID, -variable, -moe) |>
   st_transform(crs=4326) # We'll talk about this in class
+ggplot(mapping=aes(geometry = geometry)) + 
+  geom_sf(data=nyc_tracts) + 
+  geom_sf(data=subway_stations, col="red4") + 
+  geom_sf(data=subway_lines, col="green3", alpha=0.8) +
+  theme_bw()  + 
+  ggtitle("NYC Subway System")
+
+library(dplyr)
+library(readr)
+
+TEST_RESULTS <- read_csv("https://michael-weylandt.com/STA9750/schools_test_results.csv")
+SCHOOL_INFO <- read_csv("https://michael-weylandt.com/STA9750/schools_covariates.csv")
+
+LONG_ISLAND <- TEST_RESULTS %>%
+  inner_join(SCHOOL_INFO, by = "SCHOOL") %>%
+  filter(REGION == "Long Island") %>%
+  filter(SUBGROUP_NAME == "All Students")
+
+CORRELATIONS <- LONG_ISLAND %>%
+  group_by(ASSESSMENT_NAME) %>%
+  summarize(
+    correlation = cor(N_STUDENTS, PERCENT_PROFICIENT,
+                      use = "complete.obs"),
+    .groups = "drop"
+  )
+
+# Count assessments with negative correlations
+CORRELATIONS %>%
+  filter(correlation < 0) %>%
+  nrow()
+
+CORRELATIONS <- TEST_RESULTS %>%
+  filter(SUBGROUP_NAME == "All Students") %>%
+  group_by(ASSESSMENT_NAME) %>%
+  summarize(
+    correlation = cor(N_STUDENTS, PERCENT_PROFICIENT,
+                      use = "complete.obs"),
+    .groups = "drop"
+  )
+
+CORRELATIONS %>%
+  filter(correlation < 0) %>%
+  nrow()
+
+library(tidyverse)
+
+# Step 1: Join the two datasets using SCHOOL
+LONG_ISLAND <- TEST_RESULTS %>%
+  inner_join(SCHOOL_INFO, by = "SCHOOL") %>%
+  
+  # Step 2: Keep only Long Island schools
+  filter(REGION == "Long Island") %>%
+  
+  # Step 3: Keep results for all students
+  filter(SUBGROUP_NAME == "All Students")
+
+# Step 4: Calculate correlation for each assessment
+CORRELATIONS <- LONG_ISLAND %>%
+  group_by(ASSESSMENT_NAME) %>%
+  summarize(
+    correlation = cor(
+      N_STUDENTS,
+      PERCENT_PROFICIENT,
+      use = "complete.obs"
+    ),
+    .groups = "drop"
+  )
+
+# Step 5: Count tests with negative correlations
+CORRELATIONS %>%
+  filter(correlation < 0) %>%
+  nrow()
+
+library(rvest)
+library(stringi)
+
+page <- read_html("https://rvest.tidyverse.org/articles/starwars.html")
+
+# Question 11
+length(html_elements(page, "p"))
+
+# Question 12
+page |>
+  html_elements("main p") |>
+  html_text2() |>
+  stri_count_words() |>
+  sum()
