@@ -690,7 +690,7 @@ For the first test, we see that the p-value is `r format.pval(NOT_FOUND_TEST$p_v
 
 From the second test as well, the p-value is much less than 0.05 and with a relatively high confidence interval.The hotspots classified as transit hubs do indeed have more occurrences of homeless sightings in subways. 
 
-### Is Midtown statistically significant from the other hotspots? (Statistical Test)
+### Is Midtown statistically significant from the other hotspots? 
 To prove our claim that Midtown is an atypical hotspot, we perform a multiple similar two sample t-test against all the other boroughs based on the following measurements: the share of requests on the street/ sidewalk, the share referred to NYPD, and the average time it takes to close a request. For the first two measurements, our null hypothesis is that the share of values across hotspots is the same and for the third measurement the null hypothesis is that the mean time is the same across all hotspots.
 ```{r}
 #| code-fold: true
@@ -1010,7 +1010,7 @@ We find that the amount of hours to resolve a request rose steadily through 2022
 
 ## Summary of Findings
 
-We find that ten Manhattan neighborhoods, from the Financial District to Lincoln Square, account for `r percent(top10_share, 0.1)` of all homeless 311 requests. Midtown by itself accounts for a majority of homeless individual sightings. This has stayed consistent every year since 2020, with some shifting trends like requests growing in the Bronx's Concourse neighborhood whereas it is decreasing in Financial District. 
+We find that ten Manhattan neighborhoods, from the Financial District to Lincoln Square, account for `r percent(top10_share, 0.1)` of all homeless 311 requests. Midtown by itself accounts for a majority of homeless individual sightings. This has stayed consistent every year since 2020, with some shifting trends like requests growing in the Bronx's Concourse neighborhood. 
 
 The hotspots do face different challenges:
 
