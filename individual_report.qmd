@@ -611,6 +611,267 @@ Based on the profile table and the chart, the ten hotspots share the same common
 
 **3. Engagement hotspots, where people are found but decline help.** Civic Center and Lincoln Square have the highest refusal rates out of the ten hotspots, at `r percent(p("Civic Center", pct_refused), 0.1)` and `r percent(p("Lincoln Square", pct_refused), 0.1)`respectively. This is in comparison to `r percent(CITY$pct_refused, 0.1)` being the overall rate. Outreach teams in these areas tend to find the individual(s) there but they are also more often decline help based on the combination of the lower "Not Found" rates and higher "Refused" rates. 
 
+### Is the transit hub difference statistically significant? 
+We want to statistically verify if the transit hubs with higher "Not Found" rates occurring within subways is actually statistically different compared to other hotspots that were identified. To accomplish this, we run a two-sample proportion test. We create two binary variables- `is_transit_hub`, which has `TRUE` values for requests in the Financial District, Chelsea, Midtown South or Greenwich Village, and also `is_not_found` which has `TRUE` values when the outreach teams were unable to find the person. We then compare the requests in the four transit hubs against the other six hotspots that were identified.
+
+For this test, our hypotheses are:
+
+- **Null hypothesis:** The % of requests resulting with "not found" is the same across all hotspots including the transit hubs.
+- **Alternative hypothesis:** The % of requests ending in "not found" is different between the two groups (one group being the hotspots that are transit hubs and the other being all hotspots that were not transit hubs).
+
+In a similar fashion, we do a check for homeless individuals that were sighted in "subways" to indicate if the hotspots that were categorized as transit hubs actually do have more subway lines than the other hubspots. 
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+library(infer)
+
+TRANSIT_HUBS <- c("Financial District", "Chelsea", "Midtown South", "Greenwich Village")
+
+HOTSPOT_REQUESTS <- HOMELESS |>
+    inner_join(TOP10 |> select(borough, neighborhood), by = c("borough", "neighborhood")) |>
+    mutate(is_transit_hub = neighborhood %in% TRANSIT_HUBS,
+           is_not_found   = (outcome == "Not found"),
+           is_subway      = (location_type == "Subway"))
+
+# Test 1: is the "not found" rate different in transit hubs?
+NOT_FOUND_TEST <- HOTSPOT_REQUESTS |>
+    prop_test(is_not_found ~ is_transit_hub, order = c("TRUE", "FALSE"))
+
+# Test 2: is the subway share different in transit hubs?
+# (location type is missing for some requests, so those are left out here)
+SUBWAY_TEST <- HOTSPOT_REQUESTS |>
+    filter(!is.na(is_subway)) |>
+    prop_test(is_subway ~ is_transit_hub, order = c("TRUE", "FALSE"))
+
+# Observed proportions in each group, to show alongside the test results
+GROUP_RATES <- HOTSPOT_REQUESTS |>
+    group_by(is_transit_hub) |>
+    summarize(n_requests   = n(),
+              pct_not_found = mean(is_not_found),
+              pct_subway    = mean(is_subway, na.rm = TRUE))
+hub     <- GROUP_RATES |> filter(is_transit_hub)
+non_hub <- GROUP_RATES |> filter(!is_transit_hub)
+
+# prop_test() reports the confidence interval but not the point estimate,
+# so the difference in proportions is calculated from the observed rates
+not_found_diff <- hub$pct_not_found - non_hub$pct_not_found
+
+bind_rows(
+    NOT_FOUND_TEST |> mutate(measure = "Outreach team could not find the person",
+                             hub_rate = hub$pct_not_found, non_hub_rate = non_hub$pct_not_found),
+    SUBWAY_TEST    |> mutate(measure = "Person was reported in the subway",
+                             hub_rate = hub$pct_subway, non_hub_rate = non_hub$pct_subway)
+) |>
+    mutate(estimate = hub_rate - non_hub_rate) |>
+    select(measure, hub_rate, non_hub_rate, estimate, lower_ci, upper_ci, statistic, p_value) |>
+    gt() |>
+    cols_label(measure      = md("**Share of requests where...**"),
+               hub_rate     = md("Transit Hubs"),
+               non_hub_rate = md("Other Hotspots"),
+               estimate     = md("*Difference*"),
+               lower_ci     = md("Lower"),
+               upper_ci     = md("Upper"),
+               statistic    = md("Chi-Squared Statistic"),
+               p_value      = md("**p-value**")) |>
+    tab_spanner(label = "Observed Proportion", columns = c(hub_rate, non_hub_rate)) |>
+    tab_spanner(label = "95% Confidence Interval", columns = c(lower_ci, upper_ci)) |>
+    tab_header(title    = "Two-Sample Proportion Tests: Transit Hubs vs. Other Top 10 Hotspots",
+               subtitle = "Transit hubs: Financial District, Chelsea, Midtown South and Greenwich Village") |>
+    tab_source_note(md("Difference is transit hubs minus other hotspots. Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_percent(c(hub_rate, non_hub_rate, estimate, lower_ci, upper_ci), decimals = 1) |>
+    fmt_number(statistic, decimals = 1) |>
+    # p-values this small round to zero, so they are shown as "< 1e-10"
+    fmt(p_value, fns = function(x) format.pval(x, digits = 2, eps = 1e-10))
+```
+
+
+For the first test, we see that the p-value is `r format.pval(NOT_FOUND_TEST$p_value, digits = 2, eps = 1e-10)` is less than the threshold of 0.05, so we can reject the null hypothesis and confirm that "not found" outcomes tend to occur more often in the transit hubs than in the other hotspots. However, as the confidence interval in our case is not that relatively higher than 0 but only upto 2.6, "not found" seems to be a common problem affecting all hotspots in general as well. 
+
+From the second test as well, the p-value is much less than 0.05 and with a relatively high confidence interval.The hotspots classified as transit hubs do indeed have more occurrences of homeless sightings in subways. 
+
+### Is Midtown statistically significant from the other hotspots? (Statistical Test)
+To prove our claim that Midtown is an atypical hotspot, we perform a multiple similar two sample t-test against all the other boroughs based on the following measurements: the share of requests on the street/ sidewalk, the share referred to NYPD, and the average time it takes to close a request. For the first two measurements, our null hypothesis is that the share of values across hotspots is the same and for the third measurement the null hypothesis is that the mean time is the same across all hotspots.
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+
+HOTSPOT_REQUESTS <- HOTSPOT_REQUESTS |>
+    mutate(is_midtown = (neighborhood == "Midtown"),
+           is_street  = (location_type == "Street/Sidewalk"),
+           is_nypd    = (outcome == "Referred to NYPD"))
+
+# Runs prop_test() for one group against the rest of the top 10
+# and returns one row with observed proportions and test results
+compare_proportion <- function(group_col, response_col, measure){
+    test_data <- HOTSPOT_REQUESTS |>
+        filter(!is.na(.data[[response_col]])) |>
+        mutate(group = .data[[group_col]], response = .data[[response_col]])
+
+    rates <- test_data |>
+        group_by(group) |>
+        summarize(rate = mean(response))
+
+    test_data |>
+        prop_test(response ~ group, order = c("TRUE", "FALSE")) |>
+        mutate(measure      = measure,
+               group_value  = rates$rate[rates$group],
+               rest_value   = rates$rate[!rates$group],
+               estimate     = group_value - rest_value)
+}
+
+MIDTOWN_TESTS <- bind_rows(
+    compare_proportion("is_midtown", "is_street", "Reported on the street or sidewalk"),
+    compare_proportion("is_midtown", "is_nypd",   "Referred to the NYPD")
+)
+
+# Time to close: negative times are data entry errors and are left out.
+# Manhattan requests created in Feb 2021 are also left out, as that month is the
+# same outlier removed from the resolution time chart (median of ~213 hours)
+MIDTOWN_HOURS <- HOTSPOT_REQUESTS |>
+    filter(!is.na(hours_to_close), hours_to_close >= 0,
+           !(borough == "MANHATTAN" &
+             floor_date(created_date, "month") == ymd("2021-02-01", tz = "America/New_York")))
+
+n_feb_2021_removed <- HOTSPOT_REQUESTS |>
+    filter(!is.na(hours_to_close), hours_to_close >= 0) |>
+    nrow() - nrow(MIDTOWN_HOURS)
+
+MIDTOWN_HOURS_TEST <- MIDTOWN_HOURS |>
+    t_test(hours_to_close ~ is_midtown, order = c("TRUE", "FALSE"))
+
+MIDTOWN_HOURS_RATES <- MIDTOWN_HOURS |>
+    group_by(is_midtown) |>
+    summarize(mean_hours = mean(hours_to_close),
+              median_hours = median(hours_to_close))
+
+# Display Midtown proportion test results
+MIDTOWN_TESTS |>
+    mutate(comparison = "Midtown vs. the other 9 hotspots") |>
+    select(comparison, measure, group_value, rest_value, estimate,
+           lower_ci, upper_ci, statistic, p_value) |>
+    group_by(comparison) |>
+    gt() |>
+    cols_label(measure     = md("**Share of requests where...**"),
+               group_value = md("Group"),
+               rest_value  = md("Other Hotspots"),
+               estimate    = md("*Difference*"),
+               lower_ci    = md("Lower"),
+               upper_ci    = md("Upper"),
+               statistic   = md("Chi-Squared Statistic"),
+               p_value     = md("**p-value**")) |>
+    tab_spanner(label = "Observed Proportion", columns = c(group_value, rest_value)) |>
+    tab_spanner(label = "95% Confidence Interval", columns = c(lower_ci, upper_ci)) |>
+    tab_header(title = "Two-Sample Proportion Tests: Midtown",
+               subtitle = "Midtown compared with the other 9 hotspots") |>
+    tab_source_note(md("Difference is Midtown minus the other hotspots. Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_percent(c(group_value, rest_value, estimate, lower_ci, upper_ci), decimals = 1) |>
+    fmt_number(statistic, decimals = 1) |>
+    fmt(p_value, fns = function(x) format.pval(x, digits = 2, eps = 1e-10))
+```
+```{r}
+#| code-fold: true
+#| code-summary: "Mean Hours R-code"
+
+MIDTOWN_HOURS_TEST |>
+    mutate(midtown_mean = MIDTOWN_HOURS_RATES$mean_hours[MIDTOWN_HOURS_RATES$is_midtown],
+           rest_mean    = MIDTOWN_HOURS_RATES$mean_hours[!MIDTOWN_HOURS_RATES$is_midtown]) |>
+    select(midtown_mean, rest_mean, estimate, lower_ci, upper_ci, statistic, p_value) |>
+    gt() |>
+    cols_label(midtown_mean = md("Midtown"),
+               rest_mean    = md("Other Hotspots"),
+               estimate     = md("*Difference in Means*"),
+               lower_ci     = md("Lower"),
+               upper_ci     = md("Upper"),
+               statistic    = md("t Statistic"),
+               p_value      = md("**p-value**")) |>
+    tab_spanner(label = "Mean Hours to Close", columns = c(midtown_mean, rest_mean)) |>
+    tab_spanner(label = "95% Confidence Interval", columns = c(lower_ci, upper_ci)) |>
+    tab_header(title = "Mean Hours to Close: Midtown vs. Other Top 10 Hotspots") |>
+    tab_source_note(md("Difference is Midtown minus the other hotspots, in hours. Requests with no closed date or a negative time, and Manhattan requests from Feb 2021 (outlier month), are excluded. Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_number(c(midtown_mean, rest_mean, estimate, lower_ci, upper_ci, statistic), decimals = 2) |>
+    fmt(p_value, fns = function(x) format.pval(x, digits = 2, eps = 1e-10))
+```
+```{r}
+
+#| code-fold: true
+#| code-summary: "Median Hours R-code"
+
+MIDTOWN_HOURS_RATES |>
+    summarize(midtown_median = median_hours[is_midtown],
+              rest_median    = median_hours[!is_midtown]) |>
+    gt() |>
+    cols_label(midtown_median = md("Midtown"),
+               rest_median    = md("Other Hotspots")) |>
+    tab_spanner(label = "Median Hours to Close",
+                columns = c(midtown_median, rest_median)) |>
+    tab_header(title = "Median Hours to Close: Midtown vs. Other Top 10 Hotspots") |>
+    tab_source_note(md("Median resolution times are reported in hours. Requests with no closed date or a negative time, and Manhattan requests from Feb 2021 (outlier month), are excluded. Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_number(c(midtown_median, rest_median), decimals = 2)
+```
+
+We find that for the first two proprotional tests, the p-values are below 1e-10, so we can reject the null hypothesis for both measurements and have more confidence to claim that Midtown is a hotspot with more homeless individual(s) prone to be on the streets and with fewer police referrals of them than the other hotspots.
+
+However, for the third t-test in verifying if the mean time in resolving a ticket is actually different than the other hotspots we find that it is actually not statistically different with a p-value higher than 0.05. Moreover, it seems the mean time in resolving a ticket is actually lower than the other hotspots and hence, this result corroborates. Prior to acquiring this result we also removed the outlier of a 213 hour long request that was captured in Manhattan on Feb 2021 within our dataset and impacted many neighborhoods' records.
+
+Based on Midtown having had the highest median in request closure time among all hotspots(more than 5 hrs), but its mean being less than the mean of all hotspots indicates that not each request is treated in a similar manner across the area which can still be stemming from a resource deficiency. 
+
+### Are there actual hotspot that do not seem to change? 
+We want to verify if the number of requests in Civic Center and Lincoln Square ending with the person refusing help is significant enough to categorize these hubspots as "unmoving". This assumption is tested by a proportion test with the null hypothesis being that the share of requests in the unmoving hotspots is the same as the rest of the 8 hubspots. 
+
+
+```{r}
+#| code-fold: true
+#| code-summary: "R-code"
+
+ENGAGEMENT_HOTSPOTS <- c("Civic Center", "Lincoln Square")
+
+# Overall: one row per request in the top 10 hotspots, refused = 1 / not refused = 0
+REQUEST_REFUSAL <- HOMELESS |>
+    inner_join(TOP10 |> select(borough, neighborhood), by = c("borough", "neighborhood")) |>
+    mutate(is_engagement = neighborhood %in% ENGAGEMENT_HOTSPOTS,
+           is_refused    = (outcome == "Refused help"),
+           pct_refused   = as.numeric(is_refused))
+
+OVERALL_SHARE_TEST <- REQUEST_REFUSAL |>
+    t_test(pct_refused ~ is_engagement, order = c("TRUE", "FALSE"))
+
+# Group averages and number of observations
+SHARE_RATES <- REQUEST_REFUSAL |>
+    group_by(is_engagement) |>
+    summarize(n_obs = n(),
+              mean_refused = mean(pct_refused),
+              .groups = "drop")
+
+OVERALL_SHARE_TEST |>
+    mutate(group_n    = SHARE_RATES$n_obs[SHARE_RATES$is_engagement],
+           rest_n     = SHARE_RATES$n_obs[!SHARE_RATES$is_engagement],
+           group_mean = SHARE_RATES$mean_refused[SHARE_RATES$is_engagement],
+           rest_mean  = SHARE_RATES$mean_refused[!SHARE_RATES$is_engagement]) |>
+    select(group_n, rest_n, group_mean, rest_mean,
+           estimate, lower_ci, upper_ci, statistic, p_value) |>
+    gt() |>
+    cols_label(group_n    = md("Civic Center & Lincoln Square"),
+               rest_n     = md("Other Hotspots"),
+               group_mean = md("Civic Center & Lincoln Square"),
+               rest_mean  = md("Other Hotspots"),
+               estimate   = md("*Difference in Means*"),
+               lower_ci   = md("Lower"),
+               upper_ci   = md("Upper"),
+               statistic  = md("t Statistic"),
+               p_value    = md("**p-value**")) |>
+    tab_spanner(label = "Observations", columns = c(group_n, rest_n)) |>
+    tab_spanner(label = "Mean Refusal Share", columns = c(group_mean, rest_mean)) |>
+    tab_spanner(label = "95% Confidence Interval", columns = c(lower_ci, upper_ci)) |>
+    tab_header(title = "Two-Sample t-Test: Refusal Share, Civic Center and Lincoln Square vs. the Other 8 Hotspots") |>
+    tab_source_note(md("Difference is Civic Center and Lincoln Square minus the other hotspots. Data from NYC Open Data, *311 Service Requests — Homeless*")) |>
+    fmt_number(c(group_n, rest_n), decimals = 0) |>
+    fmt_percent(c(group_mean, rest_mean, estimate, lower_ci, upper_ci), decimals = 1) |>
+    fmt_number(statistic, decimals = 2) |>
+    fmt(p_value, fns = function(x) format.pval(x, digits = 2, eps = 1e-10))
+```
+We find that the p-value is well below the threshold of 0.05 with a reasonably high confidence rate. This indicates that when homeless individuals are found in Civic Center and Lincoln Square, they tend to reject aid compared to the other hotspots. 
+
 ### How concentrated is the "not found" problem? 
 
 Because "not found" is the most common outcome across hotspots, we check whether it is concentrated in a few places:
@@ -754,9 +1015,9 @@ We find that ten Manhattan neighborhoods, from the Financial District to Lincoln
 The hotspots do face different challenges:
 
 * **Transit hubs:** Financial District, Chelsea, Midtown South, Greenwich Village tend to have a large majority of requests occurring in subways and also resolution of sightings ending with "Not found" by the time that outreach teams arrive there.
-* **Resource saturated hotspot-Midtown:** faces the highest volume of requests with a large proportion being of sightings being on the streets. It also faces the challenge of having the slowest response among all the identified hubspots with taking upto 5 hours to close a request. 
+* **Resource saturated hotspot-Midtown:** faces the highest volume of requests with a large proportion of them being sightings on the streets. It also has the higherest median time to close a homeless sighting request among hotspots but its mean closure time is lower than the overall hotspot average. This indicates that resources are not utilized evenly across requests indicating a resource constraint. 
 * **Unmoving hotspots:** Neighborhoods like the Civic Center and Lincoln Square are where homeless individual(s) are found but they decline assistance. 
-* **Outer-borough hotspots:** These are areas like in the Bronx that involve residential buildings far more often and has seen the highest increase in number of requests across the years.
+
 
 Across all hubspots, the following trends can be found: requests peak every summer, and the share of outreaches ending with the reported individual(s) as "not found" has nearly tripled since 2020. We hope this analysis helps to assist in ensuring more timely and effective outreach to assist those that are suffering from homelessness.
 
